@@ -18,54 +18,53 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
+    private final ProductService productService;
 
-        @Autowired
-        private ProductService productService;
+    public ProductController(ProductService productService) {  // Constructor injection
+        this.productService = productService;
+    }
 
-        @GetMapping
-        public ResponseEntity<Page<ProductDTO>> getAllProducts(
-                @RequestParam(defaultValue = "0") int page,
-                @RequestParam(defaultValue = "10") int size,
-                @RequestParam(defaultValue = "id") String sortBy) {
-            Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
-            return ResponseEntity.ok(productService.getAllProducts(pageable));
-        }
+    // GET ALL PRODUCTS (paginated)
+    @GetMapping
+    public ResponseEntity<Page<ProductDTO>> getAllProducts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
+        return ResponseEntity.ok(productService.getAllProducts(pageable));
+    }
 
-        @GetMapping("/search")
-        public ResponseEntity<Page<ProductDTO>> searchProducts(
-                @RequestParam String name,
-                @RequestParam(defaultValue = "0") int page,
-                @RequestParam(defaultValue = "10") int size) {
-            Pageable pageable = PageRequest.of(page, size);
-            return ResponseEntity.ok(productService.searchProducts(name, pageable));
-        }
+    // GET PRODUCT BY ID
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductDTO> getProductById(@PathVariable Long id) {
+        return ResponseEntity.ok(productService.getProductById(id));
+    }
 
-        @GetMapping("/{id}")
-        public ResponseEntity<ProductDTO> getProductById(@PathVariable Long id) {
-            return ResponseEntity.ok(productService.getProductById(id));
-        }
+    // GET PRODUCTS BY CATEGORY
+    @GetMapping("/category/{categoryId}")
+    public ResponseEntity<List<ProductDTO>> getProductsByCategory(@PathVariable Long categoryId) {
+        return ResponseEntity.ok(productService.getProductsByCategory(categoryId));
+    }
 
-        @GetMapping("/category/{categoryId}")
-        public ResponseEntity<List<ProductDTO>> getProductsByCategory(@PathVariable Long categoryId) {
-            return ResponseEntity.ok(productService.getProductsByCategory(categoryId));
-        }
+    // CREATE PRODUCT
+    @PostMapping
+    public ResponseEntity<ProductDTO> createProduct(@Valid @RequestBody ProductDTO productDTO) {
+        ProductDTO createdProduct = productService.createProduct(productDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdProduct);
+    }
 
-        @PostMapping
-        public ResponseEntity<ProductDTO> createProduct(@Valid @RequestBody ProductDTO productDTO) {
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(productService.createProduct(productDTO));
-        }
+    // UPDATE PRODUCT
+    @PutMapping("/{id}")
+    public ResponseEntity<ProductDTO> updateProduct(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductDTO productDTO) {
+        return ResponseEntity.ok(productService.updateProduct(id, productDTO));
+    }
 
-        @PutMapping("/{id}")
-        public ResponseEntity<ProductDTO> updateProduct(
-                @PathVariable Long id,
-                @Valid @RequestBody ProductDTO productDTO) {
-            return ResponseEntity.ok(productService.updateProduct(id, productDTO));
-        }
-
-        @DeleteMapping("/{id}")
-        public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
-            productService.deleteProduct(id);
-            return ResponseEntity.noContent().build();
-        }
+    // DELETE PRODUCT
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        productService.deleteProduct(id);
+        return ResponseEntity.noContent().build();
+    }
 }

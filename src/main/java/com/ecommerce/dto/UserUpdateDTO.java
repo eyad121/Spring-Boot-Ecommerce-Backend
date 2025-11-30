@@ -1,9 +1,6 @@
 package com.ecommerce.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 public class UserUpdateDTO {
     @NotBlank(message = "Email is required")
@@ -22,14 +19,19 @@ public class UserUpdateDTO {
     @Pattern(regexp = "^[0-9+\\-\\s()]*$", message = "Phone number is invalid")
     private String phone;
 
+    @NotNull(message = "Role is required")
+    @Pattern(regexp = "USER|ADMIN", message = "Role must be USER or ADMIN")
+    private String role;
+
     public UserUpdateDTO() {}
 
-    public UserUpdateDTO(String email, String name, String password, String address, String phone) {
+    public UserUpdateDTO(String email, String name, String password, String address, String phone, String role) {
         this.email = email;
         this.name = name;
         this.password = password;
         this.address = address;
         this.phone = phone;
+        this.role = role;
     }
 
     public String getEmail() { return email; }
@@ -46,4 +48,7 @@ public class UserUpdateDTO {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
 }

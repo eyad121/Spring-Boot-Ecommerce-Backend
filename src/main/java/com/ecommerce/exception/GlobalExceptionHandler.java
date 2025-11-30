@@ -3,7 +3,6 @@ package com.ecommerce.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.stream.Collectors;
@@ -25,8 +24,7 @@ public class GlobalExceptionHandler {
             ResourceNotFoundException ex) {
         ErrorResponse error = createErrorResponse(
                 HttpStatus.NOT_FOUND,
-                ex.getMessage()
-        );
+                ex.getMessage() );
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 

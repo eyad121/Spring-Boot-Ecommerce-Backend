@@ -3,43 +3,27 @@ package com.ecommerce.mapper;
 import com.ecommerce.dto.ProductDTO;
 import com.ecommerce.entity.Category;
 import com.ecommerce.entity.Product;
-import org.springframework.stereotype.Component;
+import org.mapstruct.*;
 
-@Component
-public class ProductMapper {
-    public ProductDTO toDTO(Product product) {
-        if (product == null) return null;
-        return new ProductDTO(
-                product.getId(),
-                product.getName(),
-                product.getDescription(),
-                product.getPrice(),
-                product.getStock(),
-                product.getImageUrl(),
-                product.getCategory().getId(),
-                product.getCategory().getName()
-        );
-    }
+@Mapper(componentModel = "spring")
+public interface ProductMapper {
+    // GET
+    @Mapping(source = "category.id", target = "categoryId")
+    @Mapping(source = "category.name", target = "categoryName")
+    ProductDTO toDTO(Product product);
 
-    public Product toEntity(ProductDTO dto, Category category) {
-        if (dto == null) return null;
-        Product product = new Product();
-        product.setId(dto.getId());
-        product.setName(dto.getName());
-        product.setDescription(dto.getDescription());
-        product.setPrice(dto.getPrice());
-        product.setStock(dto.getStock());
-        product.setImageUrl(dto.getImageUrl());
-        product.setCategory(category);
-        return product;
-    }
+    // POST
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "category", ignore = true)
+    Product toEntity(ProductDTO dto, @Context Category category);
 
-    public void updateEntityFromDTO(ProductDTO dto, Product product, Category category) {
-        product.setName(dto.getName());
-        product.setDescription(dto.getDescription());
-        product.setPrice(dto.getPrice());
-        product.setStock(dto.getStock());
-        product.setImageUrl(dto.getImageUrl());
+    // PUT
+    @Mapping(target = "id", ignore = true)           // ID must not be changed
+    @Mapping(target = "category", ignore = true)     // ignore the DTO field, it doesn’t exist
+    void updateEntityFromDTO(ProductDTO dto, @MappingTarget Product product, @Context Category category);
+
+    @AfterMapping
+    default void assignCategory(ProductDTO dto, @MappingTarget Product product, @Context Category category) {
         product.setCategory(category);
     }
 }

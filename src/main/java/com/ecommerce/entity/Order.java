@@ -13,7 +13,7 @@ public class Order {
     private Long id;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false) //Forigen key column
     private User user;
 
     @Column(nullable = false)

@@ -15,44 +15,46 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class CategoryService {
-    @Autowired
-    private CategoryRepository categoryRepository;
+    private final CategoryRepository categoryRepository;
+    private final CategoryMapper categoryMapper;
 
-    @Autowired
-    private CategoryMapper categoryMapper;
-
-    public List<CategoryDTO> getAllCategories() {
-        return categoryRepository.findAll().stream()
-                .map(categoryMapper::toDTO)
-                .collect(Collectors.toList());
+    public CategoryService(CategoryRepository categoryRepository, CategoryMapper categoryMapper) {
+        this.categoryRepository = categoryRepository;
+        this.categoryMapper = categoryMapper;
     }
 
+    // GET ALL CATEGORIES
+    public List<CategoryDTO> getAllCategories() {
+        return categoryMapper.toDTOList(categoryRepository.findAll());
+    }
+
+    // GET CATEGORY BY ID
     public CategoryDTO getCategoryById(Long id) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
         return categoryMapper.toDTO(category);
     }
 
+    // CREATE CATEGORY
     public CategoryDTO createCategory(CategoryDTO categoryDTO) {
         Category category = categoryMapper.toEntity(categoryDTO);
-        Category saved = categoryRepository.save(category);
-        return categoryMapper.toDTO(saved);
+        return categoryMapper.toDTO(categoryRepository.save(category));
     }
 
+    // UPDATE CATEGORY
     public CategoryDTO updateCategory(Long id, CategoryDTO categoryDTO) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
 
         categoryMapper.updateEntityFromDTO(categoryDTO, category);
-        Category updated = categoryRepository.save(category);
-        return categoryMapper.toDTO(updated);
+        return categoryMapper.toDTO(categoryRepository.save(category));
     }
 
+    // DELETE CATEGORY
     public void deleteCategory(Long id) {
         if (!categoryRepository.existsById(id)) {
             throw new ResourceNotFoundException("Category not found with id: " + id);
         }
         categoryRepository.deleteById(id);
     }
-
 }

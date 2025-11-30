@@ -1,40 +1,45 @@
 package com.ecommerce.mapper;
 
+import com.ecommerce.dto.OrderItemCreateDTO;
 import com.ecommerce.dto.OrderItemDTO;
 import com.ecommerce.entity.Order;
 import com.ecommerce.entity.OrderItem;
 import com.ecommerce.entity.Product;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.*;
+import java.util.List;
 
-@Component
-public class OrderItemMapper {
-    public OrderItemDTO toDTO(OrderItem item) {
-        if (item == null) return null;
 
-        Double subtotal = item.getPrice() * item.getQuantity();
+@Mapper(componentModel = "spring")
+public interface  OrderItemMapper {
+    // ========== ENTITY → DTO ==========
+    @Mapping(source = "order.id", target = "orderId")
+    @Mapping(source = "product.id", target = "productId")
+    @Mapping(source = "product.name", target = "productName")
+    @Mapping(target = "subtotal", expression = "java(item.getPrice() * item.getQuantity())")
+    OrderItemDTO toDTO(OrderItem item);
 
-        return new OrderItemDTO(
-                item.getId(),
-                item.getOrder().getId(),
-                item.getProduct().getId(),
-                item.getProduct().getName(),
-                item.getQuantity(),
-                item.getPrice(),
-                subtotal
-        );
-    }
+    List<OrderItemDTO> toDTOList(List<OrderItem> items);
 
-    // If you need to create OrderItem from DTO
-    public OrderItem toEntity(OrderItemDTO dto, Order order, Product product) {
-        if (dto == null) return null;
 
-        OrderItem item = new OrderItem();
-        item.setId(dto.getId());
+    // POST
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "order", ignore = true)   // manually set in service
+    @Mapping(target = "product", ignore = true) // manually set in service
+    @Mapping(target = "price", ignore = true)   // set from product.getPrice()
+    OrderItem toEntity(OrderItemCreateDTO dto);
+
+
+    // ========== AFTER MAPPING (set product + order) ==========
+    @AfterMapping
+    default void linkOrderAndProduct(
+            OrderItemCreateDTO dto,
+            @MappingTarget OrderItem item,
+            @Context Order order,
+            @Context Product product
+    ) {
         item.setOrder(order);
         item.setProduct(product);
-        item.setQuantity(dto.getQuantity());
-        item.setPrice(dto.getPrice());
-
-        return item;
+        item.setPrice(product.getPrice()); // ensure price never null
     }
 }

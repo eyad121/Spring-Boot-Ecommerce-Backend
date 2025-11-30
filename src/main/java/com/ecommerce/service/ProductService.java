@@ -33,11 +33,6 @@ public class ProductService {
                 .map(productMapper::toDTO);
     }
 
-    public Page<ProductDTO> searchProducts(String name, Pageable pageable) {
-        return productRepository.findByNameContainingIgnoreCase(name, pageable)
-                .map(productMapper::toDTO);
-    }
-
     public ProductDTO getProductById(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
@@ -53,7 +48,6 @@ public class ProductService {
     public ProductDTO createProduct(ProductDTO productDTO) {
         Category category = categoryRepository.findById(productDTO.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + productDTO.getCategoryId()));
-
         Product product = productMapper.toEntity(productDTO, category);
         Product saved = productRepository.save(product);
         return productMapper.toDTO(saved);
